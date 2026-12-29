@@ -17,16 +17,22 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Setup Android SDK
-      uses: android-actions/setup-android@v3
+    - name: Install Android SDK via SDKManager / Command Line Tools
+      run: |
+        export ANDROID_SDK_ROOT=$HOME/android-sdk
+        mkdir -p $ANDROID_SDK_ROOT
+        # Ubuntu runner already has some Android SDK installed at /usr/local/lib/android/sdk or we can use sdkmanager
+        export PATH=$PATH:/usr/local/lib/android/sdk/cmdline-tools/latest/bin:/usr/local/lib/android/sdk/platform-tools
+        
+        echo "y" | sdkmanager --sdk_root=${ANDROID_SDK_ROOT} "platforms;android-33" "build-tools;33.0.2" "ndk;23.1.7779620" "cmake;3.22.1" || true
 
     - name: Build Debug APK
       run: |
+        export ANDROID_SDK_ROOT=$HOME/android-sdk
+        # Fallback to default runner android sdk if needed
+        export ANDROID_HOME=/usr/local/lib/android/sdk
         cd android_app
-        chmod +x gradlew || true
-        if [ ! -f gradlew ]; then
-          gradle wrapper --gradle-version 7.5
-        fi
+        chmod +x gradlew
         ./gradlew assembleDebug
 
     - name: Upload APK
