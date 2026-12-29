@@ -16,11 +16,14 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Build Debug APK with Info
+    - name: Generate Gradle Wrapper and Build APK
       working-directory: android_app
       run: |
-        chmod +x gradlew || true
-        ./gradlew assembleDebug --info --stacktrace
+        gradle --version || true
+        # Install gradle if missing via apt or sdkman, or use gradle via plugin
+        sudo apt-get update && sudo apt-get install -y gradle
+        gradle wrapper --gradle-version 7.5
+        ./gradlew assembleDebug
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
