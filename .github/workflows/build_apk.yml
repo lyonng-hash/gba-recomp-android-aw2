@@ -19,11 +19,6 @@ jobs:
     - name: Build Debug APK
       working-directory: android_app
       run: |
-        export ANDROID_HOME=$HOME/android-sdk
-        mkdir -p $ANDROID_HOME/licenses
-        echo "24333f8a43b680d2304916358c73cfa17dfbdfab" > $ANDROID_HOME/licenses/android-sdk-license
-        echo "d56f5187479451eabf01fb78af6dfcb139a648b0" >> $ANDROID_HOME/licenses/android-sdk-license
-        
         chmod +x gradlew || true
         if [ ! -f gradlew ]; then
           gradle wrapper --gradle-version 7.5
@@ -34,4 +29,4 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: gba-recomp-debug-apk
-        path: android_app/build/outputs/apk/debug/*.apk
+        path: android_app/app/build/outputs/apk/debug/*.apk
