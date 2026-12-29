@@ -4,8 +4,8 @@
     android:versionCode="1"
     android:versionName="1.0">
 
-    <!-- Android 4.0 (API 14) compatibility -->
-    <uses-sdk android:minSdkVersion="14" android:targetSdkVersion="19" />
+    <!-- Android 4.0 (API 16 / min 16) compatibility -->
+    <uses-sdk android:minSdkVersion="16" android:targetSdkVersion="33" />
 
     <uses-feature android:glEsVersion="0x00020000" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
