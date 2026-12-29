@@ -3,6 +3,7 @@ name: Build Android APK
 on:
   push:
     branches: [ master ]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -16,10 +17,17 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Build with system Gradle
+    - name: Setup Android SDK
+      uses: android-actions/setup-android@v3
+
+    - name: Build Debug APK
       run: |
-        sudo apt-get update && sudo apt-get install -y gradle
-        gradle assembleDebug
+        cd android_app
+        chmod +x gradlew || true
+        if [ ! -f gradlew ]; then
+          gradle wrapper --gradle-version 7.5
+        fi
+        ./gradlew assembleDebug
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
