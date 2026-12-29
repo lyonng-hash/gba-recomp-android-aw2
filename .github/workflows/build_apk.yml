@@ -16,14 +16,11 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Build Debug APK
+    - name: Build Debug APK with Info
       working-directory: android_app
       run: |
         chmod +x gradlew || true
-        if [ ! -f gradlew ]; then
-          gradle wrapper --gradle-version 7.5
-        fi
-        ./gradlew assembleDebug
+        ./gradlew assembleDebug --info --stacktrace
 
     - name: Upload APK
       uses: actions/upload-artifact@v4
