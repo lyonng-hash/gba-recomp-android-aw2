@@ -16,13 +16,9 @@ jobs:
         distribution: 'temurin'
         java-version: '17'
 
-    - name: Generate Gradle Wrapper and Build APK
+    - name: Build APK with Wrapper
       working-directory: android_app
       run: |
-        gradle --version || true
-        # Install gradle if missing via apt or sdkman, or use gradle via plugin
-        sudo apt-get update && sudo apt-get install -y gradle
-        gradle wrapper --gradle-version 7.5
         ./gradlew assembleDebug
 
     - name: Upload APK
