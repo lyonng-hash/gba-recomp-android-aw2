@@ -1,0 +1,9 @@
+/roms/
+/out_aw2/
+/tools/sp00nznet-gbarecomp/
+/tools/mstan-gbarecomp/
+.gradle/
+build/
+*.apk
+*.sav
+*.bin
