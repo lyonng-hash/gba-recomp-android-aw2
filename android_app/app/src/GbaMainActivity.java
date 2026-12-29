@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.view.InputDevice;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
@@ -18,19 +19,18 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class GbaMainActivity extends Activity {
-    // GBA 10 keys: A, B, L, R, START, SELECT, UP, DOWN, LEFT, RIGHT
     private final String[] gbaKeyNames = {"A", "B", "L", "R", "START", "SELECT", "UP", "DOWN", "LEFT", "RIGHT"};
     private final int[] defaultKeyCodes = {
-        KeyEvent.KEYCODE_BUTTON_A, // A
-        KeyEvent.KEYCODE_BUTTON_B, // B
-        KeyEvent.KEYCODE_BUTTON_L1, // L
-        KeyEvent.KEYCODE_BUTTON_R1, // R
-        KeyEvent.KEYCODE_BUTTON_START, // START
-        KeyEvent.KEYCODE_BUTTON_SELECT, // SELECT
-        KeyEvent.KEYCODE_DPAD_UP, // UP
-        KeyEvent.KEYCODE_DPAD_DOWN, // DOWN
-        KeyEvent.KEYCODE_DPAD_LEFT, // LEFT
-        KeyEvent.KEYCODE_DPAD_RIGHT // RIGHT
+        KeyEvent.KEYCODE_BUTTON_A,
+        KeyEvent.KEYCODE_BUTTON_B,
+        KeyEvent.KEYCODE_BUTTON_L1,
+        KeyEvent.KEYCODE_BUTTON_R1,
+        KeyEvent.KEYCODE_BUTTON_START,
+        KeyEvent.KEYCODE_BUTTON_SELECT,
+        KeyEvent.KEYCODE_DPAD_UP,
+        KeyEvent.KEYCODE_DPAD_DOWN,
+        KeyEvent.KEYCODE_DPAD_LEFT,
+        KeyEvent.KEYCODE_DPAD_RIGHT
     };
 
     private Map<Integer, Integer> keyMapping = new HashMap<>();
@@ -49,11 +49,9 @@ public class GbaMainActivity extends Activity {
         prefs = getSharedPreferences("GbaKeyMappings", Context.MODE_PRIVATE);
         loadMappings();
 
-        // Root layout
         LinearLayout rootLayout = new LinearLayout(this);
         rootLayout.setOrientation(LinearLayout.VERTICAL);
 
-        // Top bar for Remap and Screen 240x240 info
         LinearLayout topBar = new LinearLayout(this);
         topBar.setOrientation(LinearLayout.HORIZONTAL);
         topBar.setPadding(10, 10, 10, 10);
@@ -69,19 +67,17 @@ public class GbaMainActivity extends Activity {
         topBar.addView(btnRemap);
 
         TextView infoText = new TextView(this);
-        infoText.setText(" | 240x240 无黑边模式 | API 14 兼容");
+        infoText.setText(" | 240x240 无黑边模式 | API 16 兼容");
         infoText.setPadding(10, 15, 0, 0);
         topBar.addView(infoText);
 
         rootLayout.addView(topBar);
 
-        // Mapping status indicator
         mappingStatusText = new TextView(this);
-        mappingStatusText.setText("当前状态: 正在运行原生重编译游戏逻辑 (API 14)");
+        mappingStatusText.setText("当前状态: 正在运行原生重编译游戏逻辑 (API 16)");
         mappingStatusText.setPadding(15, 10, 15, 10);
         rootLayout.addView(mappingStatusText);
 
-        // Game Surface / View placeholder (SDL SurfaceView integration)
         View gameView = new View(this) {
             @Override
             public boolean onKeyDown(int keyCode, KeyEvent event) {
@@ -106,13 +102,13 @@ public class GbaMainActivity extends Activity {
         gameView.setFocusable(true);
         gameView.setFocusableInTouchMode(true);
         
-        LinearLayout.ianthusParams gameParams = new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams gameParams = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f);
         rootLayout.addView(gameView, gameParams);
 
         setContentView(rootLayout);
         
-        Toast.makeText(this, "高级战争2 重编译版已就绪 (API 14)", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "高级战争2 重编译版已就绪 (API 16)", Toast.LENGTH_SHORT).show();
     }
 
     private void loadMappings() {
@@ -135,14 +131,14 @@ public class GbaMainActivity extends Activity {
 
     private void showRemapDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("GBA 手柄按键映射工具 (API 14)");
+        builder.setTitle("GBA 手柄按键映射工具 (API 16)");
         
         CharSequence[] items = new CharSequence[gbaKeyNames.length];
         for (int i = 0; i < gbaKeyNames.length; i++) {
             items[i] = "GBA [" + gbaKeyNames[i] + "] (当前 Android 键码: " + prefs.getInt("key_" + gbaKeyNames[i], defaultKeyCodes[i]) + ")";
         }
 
-        builder. setItems(items, new android.content.DialogInterface.OnClickListener() {
+        builder.setItems(items, new android.content.DialogInterface.OnClickListener() {
             @Override
             public void onClick(android.content.DialogInterface dialog, final int which) {
                 isMappingMode = true;
@@ -156,7 +152,6 @@ public class GbaMainActivity extends Activity {
                 
                 waitingDialog.show();
 
-                // Intercept next key press
                 getWindow().getDecorView().setOnKeyListener(new View.OnKeyListener() {
                     @Override
                     public boolean onKey(View v, int keyCode, KeyEvent event) {
@@ -165,7 +160,6 @@ public class GbaMainActivity extends Activity {
                             isMappingMode = false;
                             waitingDialog.dismiss();
                             Toast.makeText(GbaMainActivity.this, "绑定成功！GBA " + gbaKeyNames[mappingGbaKeyIndex] + " -> 键码 " + keyCode, Toast.LENGTH_SHORT).show();
-                            // Reset key listener
                             getWindow().getDecorView().setOnKeyListener(null);
                             return true;
                         }
@@ -204,7 +198,6 @@ public class GbaMainActivity extends Activity {
 
     @Override
     public boolean dispatchGenericMotionEvent(MotionEvent event) {
-        // Handle Bluetooth gamepad joysticks / hat axes (API 12+)
         if ((event.getSource() & InputDevice.SOURCE_JOYSTICK) != 0 &&
             event.getAction() == MotionEvent.ACTION_MOVE) {
             float xaxis = event.getAxisValue(MotionEvent.AXIS_X);
@@ -212,14 +205,12 @@ public class GbaMainActivity extends Activity {
             float hatx = event.getAxisValue(MotionEvent.AXIS_HAT_X);
             float haty = event.getAxisValue(MotionEvent.AXIS_HAT_Y);
 
-            // Map D-pad hat or left stick to GBA directions
             nativeSendAxis(xaxis, yaxis, hatx, haty);
             return true;
         }
         return super.dispatchGenericMotionEvent(event);
     }
 
-    // Native bridge methods to recompiled C runtime
     private native void nativeSendKey(int gbaKey, boolean isDown);
     private native void nativeSendAxis(float x, float y, float hatX, float hatY);
 }
